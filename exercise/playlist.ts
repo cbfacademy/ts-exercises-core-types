@@ -1,14 +1,17 @@
-// Session 2 independent exercise starter.
-// Rename this file to playlist.ts, then follow the README.
+// Session 2 reference solution: Core types.
 
-// A playlist is an array of tracks. A track looks like:
-//   { title: 'Go!', artist: 'Common', durationSeconds: 210, mood: 'upbeat' }
-// The moods used in this exercise are 'upbeat', 'chill', and 'focus'.
+type Mood = 'upbeat' | 'chill' | 'focus';
 
-// Adds a track and returns a new playlist. The track can be a full track
-// object, or just a title string. When given a string, the rest of the
-// track is filled in with defaults.
-export function addTrack(playlist, track) {
+interface Track {
+    title: string;
+    artist: string;
+    durationSeconds: number;
+    mood: Mood;
+}
+
+type Playlist = Track[];
+
+export function addTrack(playlist: Playlist, track: Track | string): Playlist {
     if (typeof track === 'string') {
         return [
             ...playlist,
@@ -23,18 +26,21 @@ export function addTrack(playlist, track) {
     return [...playlist, track];
 }
 
-// Removes a track and returns a new playlist. The target can be a title
-// string, or a position number (zero-based).
-export function removeTrack(playlist, target) {
+export function removeTrack(
+    playlist: Playlist,
+    target: string | number,
+): Playlist {
     if (typeof target === 'number') {
-        return playlist.filter((track, index) => index !== target);
+        return playlist.filter((_track, index) => index !== target);
     }
     return playlist.filter((track) => track.title !== target);
 }
 
-// Returns the tracks matching the given mood. The limit is optional:
-// when provided, at most that many tracks come back.
-export function findTracksByMood(playlist, mood, limit) {
+export function findTracksByMood(
+    playlist: Playlist,
+    mood: Mood,
+    limit?: number,
+): Playlist {
     const matches = playlist.filter((track) => track.mood === mood);
     if (limit === undefined) {
         return matches;
@@ -42,11 +48,10 @@ export function findTracksByMood(playlist, mood, limit) {
     return matches.slice(0, limit);
 }
 
-// Returns a one-line summary of the playlist. Careful: this function has
-// a bug that only becomes visible once the types are in place.
-export function describePlaylist(name, playlist) {
+export function describePlaylist(name: string, playlist: Playlist): string {
+    // Fixed: the starter read `track.duration` (undefined), producing NaN.
     const totalSeconds = playlist.reduce(
-        (sum, track) => sum + track.duration,
+        (sum, track) => sum + track.durationSeconds,
         0,
     );
     const minutes = Math.round(totalSeconds / 60);
@@ -54,7 +59,7 @@ export function describePlaylist(name, playlist) {
 }
 
 // Try it: compile with `npx tsc`, then run `node playlist.js`.
-let playlist = [];
+let playlist: Playlist = [];
 playlist = addTrack(playlist, {
     title: 'Go!',
     artist: 'Common',
